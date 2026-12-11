@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neocortex</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Login / register -->
+  <section id="auth" class="auth" hidden>
+    <div class="auth-card">
+      <h1>Neocortex</h1>
+      <p class="muted">Your notes and slides, encrypted on this computer.</p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-mode="login" role="tab">Log in</button>
+        <button type="button" class="tab" data-mode="register" role="tab">Create account</button>
+        <button type="button" class="tab" data-mode="restore" role="tab">Restore backup</button>
+      </div>
+      <form id="auth-form" autocomplete="on">
+        <label>Username
+          <input name="username" required minlength="3" maxlength="32" autocomplete="username" autofocus>
+        </label>
+        <label>Password
+          <input name="password" type="password" required autocomplete="current-password">
+        </label>
+        <label class="register-only" hidden>Confirm password
+          <input name="confirm" type="password" autocomplete="new-password">
+        </label>
+        <p class="register-only hint" hidden>At least 10 characters. Your password is the encryption key. Next you'll get a <strong>recovery key</strong>: it's the only way back in if you forget your password.</p>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="auth-submit">Log in</button>
+        <button type="button" class="link forgot login-only" id="btn-forgot">Forgot your password?</button>
+      </form>
+      <form id="recover-form" hidden autocomplete="off">
+        <p class="hint">Use the recovery key you saved when you made your account (or the newest one you made since) to set a new password. Your notes stay encrypted.</p>
+        <label>Username
+          <input name="username" required minlength="3" maxlength="32" autocomplete="username">
+        </label>
+        <label>Recovery key
+          <input name="key" required class="mono" spellcheck="false" autocapitalize="characters" placeholder="e.g. 7K2Q-…">
+        </label>
+        <label>New password
+          <input name="password" type="password" required minlength="10" autocomplete="new-password">
+        </label>
+        <label>Confirm new password
+          <input name="confirm" type="password" required minlength="10" autocomplete="new-password">
+        </label>
+        <p id="recover-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="recover-submit">Set new password</button>
+        <button type="button" class="link forgot" id="btn-recover-back">Back to log in</button>
+      </form>
+      <form id="restore-form" hidden>
+        <p class="hint">Bring back everything from a <code>.ncbackup</code> file, for example on a new computer.</p>
+        <label>Backup file
+          <input name="file" type="file" accept=".ncbackup" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" required autocomplete="current-password">
+        </label>
+        <p class="hint">The password you had when you made the backup.</p>
+        <label>Username (optional)
+          <input name="username" maxlength="32" autocomplete="off" placeholder="Keep the one in the backup">
+        </label>
+        <progress id="restore-progress" max="1" value="0" hidden></progress>
+        <p id="restore-status" class="hint" role="status"></p>
+        <p id="restore-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="restore-submit">Restore</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a href="#/all" class="brand">Neocortex</a>
+      <form id="search-form" class="search" role="search">
+        <input id="search-input" type="search" placeholder="Search notes and slides… e.g. mitochondria, krebs cycle, oct 3" aria-label="Search">
+      </form>
+      <button type="button" id="btn-advanced" class="ghost" title="Search with filters: subject, class, notes or slides">Filters</button>
+      <div class="user-menu">
+        <button type="button" id="user-btn" class="ghost" aria-haspopup="menu" aria-expanded="false">
+          <span id="username"></span> <span aria-hidden="true">▾</span>
+        </button>
+        <div id="user-dropdown" class="dropdown" role="menu" hidden>
+          <a id="btn-backup" href="/api/backup" role="menuitem" download>Download backup</a>
+          <button type="button" id="btn-recovery" role="menuitem">Recovery key</button>
+          <button type="button" id="btn-password" role="menuitem">Change password</button>
+          <button type="button" id="btn-logout" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="rk-nag" class="nag" role="status" hidden>
+      <span><b>Your account has no recovery key.</b> If you forget your password, there's no way back into your notes.</span>
+      <button type="button" class="primary small" id="rk-nag-create">Create one</button>
+      <button type="button" class="link" id="rk-nag-later">Later</button>
+    </div>
+
+    <aside class="sidebar">
+      <h3>Courses</h3>
+      <ul id="course-list" class="courses"></ul>
+    </aside>
+
+    <main id="main" class="main"></main>
+  </div>
+
+  <dialog id="pw-dialog">
+    <form id="pw-form" method="dialog">
+      <h2>Change password</h2>
+      <label>Current password <input name="old" type="password" required autocomplete="current-password"></label>
+      <label>New password <input name="new" type="password" required minlength="10" autocomplete="new-password"></label>
+      <label>Confirm new password <input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>
+      <p class="error" id="pw-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="ghost" id="pw-cancel">Cancel</button>
+        <button type="submit" class="primary">Change</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rk-new-dialog">
+    <form id="rk-new-form" method="dialog">
+      <h2>Recovery key</h2>
+      <p class="muted" id="rk-new-text">A recovery key lets you set a new password if you forget yours.</p>
+      <label>Your password <input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="error" id="rk-new-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="ghost" id="rk-new-cancel">Cancel</button>
+        <button type="submit" class="primary">Create recovery key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rk-dialog" class="wide">
+    <form id="rk-form" method="dialog">
+      <h2>Save your recovery key</h2>
+      <p>If you forget your password, this key is the <strong>only</strong> way back into your notes. It's shown just this once.</p>
+      <p class="rk-key" id="rk-key" aria-label="Recovery key"></p>
+      <div class="row">
+        <button type="button" id="rk-copy">Copy</button>
+        <button type="button" id="rk-download">Save as text file</button>
+      </div>
+      <p class="hint">Keep it somewhere other than this computer: print it, write it down, or put it in a password manager. Anyone with this key and your username can open your notes.</p>
+      <label class="check"><input type="checkbox" id="rk-saved"> I've saved my recovery key somewhere safe</label>
+      <div class="row end">
+        <button type="submit" class="primary" id="rk-done" disabled>Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="attach-dialog">
+    <form id="attach-form" method="dialog">
+      <h2>Attach to a class or subject</h2>
+      <p class="muted"><b id="attach-title"></b></p>
+      <div id="attach-place"></div>
+      <p class="error" id="attach-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="ghost" id="attach-cancel">Cancel</button>
+        <button type="submit" class="primary">Attach</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="details-dialog" class="wide">
+    <form id="details-form" method="dialog">
+      <h2 id="details-heading">Details for your upload</h2>
+      <p class="muted">Already saved and encrypted. Set where it belongs, or skip to keep the file name and current course.</p>
+      <div id="details-files" class="detail-files"></div>
+      <div id="details-course"></div>
+      <label>Tags <input name="tags" placeholder="lecture, week 3" autocomplete="off"></label>
+      <label id="details-comment">Comment (slides) <input name="comment" placeholder="optional" autocomplete="off"></label>
+      <p class="error" id="details-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="ghost" id="details-skip">Skip</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <datalist id="course-options"></datalist>
+  <datalist id="subject-options"></datalist>
+  <script src="/app.js"></script>
+</body>
+</html>

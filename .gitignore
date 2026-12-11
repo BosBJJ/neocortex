@@ -1,0 +1,21 @@
+/data/
+/bin/
+/.gocache/
+/100_Go_Mistakes_and_How_to_Avoid_Them.pdf
+/tools/stress/last-run/
+/stress-report.md
+
+# Local configuration, private data, and generated artifacts
+/.claude/
+/.idea/
+/.vscode/
+.env
+.env.*
+!.env.example
+*.ncbackup
+*.log
+*.test
+*.prof
+coverage.out
+.DS_Store
+Thumbs.db
