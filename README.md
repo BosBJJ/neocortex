@@ -4,7 +4,7 @@ A local web app for students to write notes, store the slide decks they receive 
 organise both by course and tag, and search across everything, including the text inside each slide.
 Each student runs their own copy; all data is encrypted on disk with a key that only their password can unlock.
 
-![NeoCortex Dashboard](docs/screenshots/dashboard.png)
+![NeoCortex Dashboard](screenshots/dashboard.png)
 
 ## Screenshots
 
