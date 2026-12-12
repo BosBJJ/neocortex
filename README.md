@@ -4,6 +4,32 @@ A local web app for students to write notes, store the slide decks they receive 
 organise both by course and tag, and search across everything, including the text inside each slide.
 Each student runs their own copy; all data is encrypted on disk with a key that only their password can unlock.
 
+![NeoCortex Dashboard](docs/screenshots/dashboard.png)
+
+## Screenshots
+
+### Document Viewer
+View PDFs alongside automatically extracted text and page-specific notes.
+
+![Document Viewer](docs/screenshots/doc-viewer.png)
+
+### Full-Text Search
+Search across notes and documents with highlighted matches.
+
+![Search](docs/screenshots/search.png)
+
+### Vocabulary Extraction
+Automatically discover terms and definitions from uploaded documents.
+
+![Vocabulary](docs/screenshots/vocab.png)
+
+### Flashcards
+Study extracted vocabulary using spaced repetition.
+
+| Question | Answer |
+|---|---|
+| ![Question](docs/screenshots/flashcard-1.png) | ![Answer](docs/screenshots/flashcard-2.png) |
+
 ## Getting started (step by step)
 
 You don't need to know how to program. You'll type a few commands into a **terminal**: a window where you type

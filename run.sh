@@ -14,7 +14,6 @@ export GOCACHE="$ROOT/.gocache/build"
 export TMPDIR="$ROOT/.gocache/tmp"
 export GOTMPDIR="$ROOT/.gocache/tmp"
 export GOFLAGS="-modcacherw"
-export GOTOOLCHAIN=local
 mkdir -p "$TMPDIR"
 
 case "${1:-}" in
