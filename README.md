@@ -11,24 +11,24 @@ Each student runs their own copy; all data is encrypted on disk with a key that 
 ### Document Viewer
 View PDFs alongside automatically extracted text and page-specific notes.
 
-![Document Viewer](docs/screenshots/doc-viewer.png)
+![Document Viewer](screenshots/doc-viewer.png)
 
 ### Full-Text Search
 Search across notes and documents with highlighted matches.
 
-![Search](docs/screenshots/search.png)
+![Search](screenshots/search.png)
 
 ### Vocabulary Extraction
 Automatically discover terms and definitions from uploaded documents.
 
-![Vocabulary](docs/screenshots/vocab.png)
+![Vocabulary](screenshots/vocab.png)
 
 ### Flashcards
 Study extracted vocabulary using spaced repetition.
 
 | Question | Answer |
 |---|---|
-| ![Question](docs/screenshots/flashcard-1.png) | ![Answer](docs/screenshots/flashcard-2.png) |
+| ![Question](screenshots/flashcard-1.png) | ![Answer](screenshots/flashcard-2.png) |
 
 ## Getting started (step by step)
 
